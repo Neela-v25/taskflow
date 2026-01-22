@@ -32,7 +32,7 @@ function ListWrapper({ lists }) {
   const [taskName, setTaskName] = useState(["", "", ""]);
   const filterOptions = useSelector((state) => state.board.filterOptions);
   const activeBoard = useSelector((state) => state.board.activeBoard);
-  const { addTask } = useBoardTasks();
+  const { addTask, taskCreating } = useBoardTasks();
   const { data: session } = useSession();
 
   const { activeId, activeType, handleDragStart, handleDragEnd, getTaskById } =
@@ -72,8 +72,10 @@ function ListWrapper({ lists }) {
           createdBy: session?.user?.id,
         });
       }
-      setTaskName([]);
-      setopenInputIndex("");
+      if(!taskCreating){
+        setTaskName([]);
+        setopenInputIndex("");
+      }
     }
   };
 

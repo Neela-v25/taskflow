@@ -3,17 +3,16 @@
 import MenuCard from "../../../components/MenuCard";
 import { useUpdateTask } from "../../../hooks/useUpdateTask";
 import { useParams } from "next/navigation";
-import {
-  useDeleteTaskMutation,
-  useGetAllTasksByBoardIdQuery,
-} from "../../../store/taskApi";
+import { useDeleteTaskMutation } from "../../../store/taskApi";
 import { useSession } from "next-auth/react";
+import { useSelector } from "react-redux";
+import SmallLoader from "../../../components/SmallLoader";
 
 export default function ArchivedItemsMenu() {
   const { boardId } = useParams();
   const { updateTaskHandler } = useUpdateTask();
-  const { data: allTasks } = useGetAllTasksByBoardIdQuery(boardId);
-  const [deleteTask] = useDeleteTaskMutation();
+  const allTasks = useSelector((state) => state.board.allTasks);
+  const [deleteTask, { isLoading: isDeleting }] = useDeleteTaskMutation();
   const archivedItems = allTasks
     ?.filter((item) => item.archived)
     .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
@@ -21,7 +20,7 @@ export default function ArchivedItemsMenu() {
 
   return (
     <MenuCard cardTitle="Archived Items">
-      <div className="flex flex-col gap-6 overflow-auto h-10/12">
+      <div className="flex flex-col gap-6 overflow-auto h-10/12 z-999">
         <ul className="m-2">
           {archivedItems?.length > 0 ? (
             archivedItems.map((item) => (
@@ -41,10 +40,12 @@ export default function ArchivedItemsMenu() {
                     Unarchive
                   </button>
                   <button
+                    disabled={isDeleting}
                     onClick={() =>
                       deleteTask({
                         boardId,
                         taskId: item._id,
+                        listId: item.listId._id,
                         logMessage: `deleted card - ${item.taskName}`,
                         updatedBy: session?.user?.id,
                       })
@@ -53,6 +54,7 @@ export default function ArchivedItemsMenu() {
                     Delete
                   </button>
                 </div>
+                {isDeleting && <SmallLoader />}
               </div>
             ))
           ) : (

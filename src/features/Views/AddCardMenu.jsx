@@ -7,31 +7,18 @@ import { useRef, useState } from "react";
 import DropdownMenu from "../../components/DropdownMenu";
 import { useBoardTasks } from "../../hooks/useBoardTasks";
 import { useParams } from "next/navigation";
+import { useDropdownActions } from "../../hooks/useDropdownActions";
+import { useSession } from "next-auth/react";
 
 function AddCardMenu({ position }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [dueDate, setDueDate] = useState("");
-  const [selectedList, setSelectedList] = useState("To do");
+  const [selectedList, setSelectedList] = useState({});
   const { boardId } = useParams();
   const inputRef = useRef(null);
   const { addTask, setDropDownAction } = useBoardTasks();
-  const menuList = [
-    {
-      menu: "To do",
-      action: "To do",
-      onClick: setSelectedList,
-    },
-    {
-      menu: "In Progress",
-      action: "In Progress",
-      onClick: setSelectedList,
-    },
-    {
-      menu: "Done",
-      action: "Done",
-      onClick: setSelectedList,
-    },
-  ];
+  const { lists } = useDropdownActions();
+  const { data: session } = useSession();
 
   const addNewTask = () => {
     const newTask = {
@@ -39,7 +26,8 @@ function AddCardMenu({ position }) {
       taskDesc: "",
       boardId,
       dueDate,
-      listId: selectedList,
+      listId: selectedList._id,
+      createdBy: session?.user?.id
     };
     addTask(newTask);
     setDropDownAction(null);
@@ -60,12 +48,16 @@ function AddCardMenu({ position }) {
           className="border border-gray-300 outline-blue-300 p-2 rounded flex justify-between cursor-pointer"
           onClick={() => setIsMenuOpen((prev) => !prev)}
         >
-          {selectedList}
+          {selectedList?.listName || "Select a list"}
           <ArrowDropDownIcon />
           {isMenuOpen && (
             <DropdownMenu
               position="z-10 top-full left-0"
-              menuList={menuList}
+              menuList={lists?.map(list => ({
+                label: list.listName,
+                action: list,
+                onClick: setSelectedList
+              }))}
               onClose={() => setIsMenuOpen(false)}
             />
           )}

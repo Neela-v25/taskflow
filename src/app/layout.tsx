@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Providers from "@/app/Providers";
+import PageLoader from "@/components/PageLoader";
 
 export const metadata: Metadata = {
   title: "Task Flow",
@@ -18,8 +19,8 @@ export default function RootLayout({
         <Providers>
           <div className="w-full h-screen overflow-hidden flex flex-col gap-4">
             {children}
-            <div id="modal-root" />
           </div>
+          <PageLoader />
         </Providers>
       </body>
     </html>

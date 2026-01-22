@@ -1,12 +1,12 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 "use client";
 
-import CircularProgress from "@mui/material/CircularProgress";
 import MenuCard from "../../../components/MenuCard";
 import { useLazyGetAllLogsQuery } from "../../../store/boardApi";
 import { formatLogTime } from "../../../utils/timeUtil";
 import { useEffect, useState } from "react";
 import { Button } from "@mui/material";
+import SmallLoader from "../../../components/SmallLoader";
 
 export const generateLogMessage = (metadata, action, entityType) => {
   const { entityName, ...rest } = metadata;
@@ -154,7 +154,7 @@ function ActivityLogs({ boardId }) {
           );
         })}
       </ul>
-      {isLoading && <CircularProgress size={28} />}
+      {isLoading && <SmallLoader />}
       {hasMore && !isLoading && (
         <Button
           variant="contained"

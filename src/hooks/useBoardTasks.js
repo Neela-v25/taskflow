@@ -7,7 +7,7 @@ import { useUpdateBoardMutation } from "../store/boardApi";
 
 export const useBoardTasks = () => {
   const dispatch = useDispatch();
-  const [createTask] = useCreateTaskMutation();
+  const [createTask, { isLoading: taskCreating}] = useCreateTaskMutation();
   const [updateBoard, { isLoading: boardUpdateLoading }] = useUpdateBoardMutation();
 
   const handleTaskSelect = (item) => {
@@ -37,5 +37,6 @@ export const useBoardTasks = () => {
     setDropDownAction,
     onUpdateBoard,
     boardUpdateLoading,
+    taskCreating,
   };
 };

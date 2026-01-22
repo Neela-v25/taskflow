@@ -68,7 +68,7 @@ export default function LoginForm() {
           <button className="rounded-md bg-white shadow-2xl w-3/12 p-2 mt-5">
             Register Account
           </button>
-          <div>
+          <div className="text-white">
             Already have an account?{" "}
             <Link href="/" className="underline">
               Login
@@ -77,12 +77,11 @@ export default function LoginForm() {
         </form>
       )}
       {isAccountCreated && (
-        <div className="grid grid-cols-1 space-y-10 text-white place-items-center">
+        <div className=" text-white h-full flex flex-col gap-3 items-center justify-center">
           <p className="text-4xl text-center">Account Created Successfully!</p>
           <Link href="/" className="underline text-2xl">
             Login
           </Link>
-          to view your account
         </div>
       )}
     </>

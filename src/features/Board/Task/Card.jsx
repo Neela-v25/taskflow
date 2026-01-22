@@ -58,19 +58,21 @@ function Card({ item }) {
         </div>
       )}
 
-      {/* Optional: Show checklist progress */}
-      {item.checkList && item.checkList.length > 0 && (
-        <div className="mt-1 text-xs text-gray-600">
-          ☑️ {item.checkList.filter((c) => c.checked).length}/{item.checkList.length}
-        </div>
-      )}
+      <div className="flex gap-3">
+        {item.checkList && item.checkList.length > 0 && (
+          <div className="mt-1 text-xs text-gray-600">
+            ☑️ {item.checkList.filter((c) => c.checked).length}/
+            {item.checkList.length}
+          </div>
+        )}
 
-      {/* Optional: Show comments count */}
-      {item.commentsCount > 0 && (
-        <div className="mt-1 text-xs text-gray-500">
-          💬 {item.commentsCount}
-        </div>
-      )}
+        {/* Optional: Show comments count */}
+        {item.commentsCount > 0 && (
+          <div className="mt-1 text-xs text-gray-500">
+            💬 {item.commentsCount}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

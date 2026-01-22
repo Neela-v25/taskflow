@@ -26,6 +26,7 @@ function UserBoard() {
           )}
         </Modal>
       )}
+      <div id="modal-root" />
     </>
   );
 }

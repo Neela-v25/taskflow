@@ -1,13 +1,15 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useGetAllBoardsQuery } from "../store/boardApi";
+import { useOutsideClick } from "../hooks/useOutsideClick";
 
 function SearchBar() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchText, setSearchText] = useState("");
+  const containerRef = useRef(null);
 
   const { data: boards } = useGetAllBoardsQuery();
   const [searchResults, setSearchResults] = useState([]);
@@ -33,8 +35,10 @@ function SearchBar() {
     setIsSearchOpen(false);
   };
 
+  useOutsideClick(containerRef, () => setIsSearchOpen(false));
+
   return (
-    <div className="relative w-full">
+    <div className="relative w-full" ref={containerRef}>
       <input
         type="text"
         className="w-full h-8 border border-gray-300 rounded outline-none p-3"
@@ -53,6 +57,7 @@ function SearchBar() {
               {item.boardName}
             </li>
           ))}
+          {searchResults.length === 0 && <p>No results found</p>}
         </ul>
       )}
     </div>

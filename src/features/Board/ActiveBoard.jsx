@@ -1,28 +1,26 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
 import { useDispatch, useSelector } from "react-redux";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useParams } from "next/navigation";
 import { boardActions } from "../../store/boardSlice";
 import TableView from "../Views/TableView";
 import CalendarView from "../Views/CalendarView";
 import BoardHeader from "../Board/Board Header/BoardHeader";
-import DraggableList from "../Board/List/DraggableList";
-import BoardSkeleton from "./BoardSkeleton";
 import { useGetBoardDataQuery } from "../../store/boardApi";
 import { useBoardTasks } from "../../hooks/useBoardTasks";
 import { useGetListsQuery } from "../../store/listApi";
+import { useSession } from "next-auth/react";
+import ListWrapper from "./List/ListWrapper";
+import ClosedBoardBanner from "./ClosedBoardBanner";
 
 function ActiveBoard() {
-  const view = useSelector((state) => state.board.view);
-  const activeBoard = useSelector((state) => state.board.activeBoard);
-  const filterOptions = useSelector((state) => state.board.filterOptions);
-  const loadingBoard = useSelector((state) => state.board.loadingBoard);
+  const { view, activeBoard, filterOptions, taskData } = useSelector(
+    (state) => state.board,
+  );
+  const { data: session } = useSession();
   const dispatch = useDispatch();
   const { boardId } = useParams();
-  const [tasks, setTasks] = useState([]);
-  const [lists, setLists] = useState([]);
 
   const { handleTaskSelect, onUpdateBoard } = useBoardTasks();
   const { data: boardData } = useGetBoardDataQuery(boardId, {
@@ -31,6 +29,15 @@ function ActiveBoard() {
   const { data: allLists } = useGetListsQuery(boardId, {
     skip: !boardId,
   });
+
+  const isOwner = useMemo(
+    () => session?.user?.id === activeBoard?.owner,
+    [session?.user?.id, activeBoard?.owner],
+  );
+
+  const sortedLists = useMemo(() => {
+    return [...(allLists ?? [])].sort((a, b) => a.position - b.position);
+  }, [allLists]);
 
   useEffect(() => {
     if (boardId && boardData) {
@@ -45,8 +52,7 @@ function ActiveBoard() {
       allTasks = boardData.lists?.flatMap((item) => item.tasks);
     }
     if (allTasks) {
-      console.log("All takssLLL ::: ", allTasks);
-      setTasks(allTasks);
+      dispatch(boardActions.setAllTasks(allTasks));
       const temp = allTasks
         .filter((item) => item.label)
         .map((item) => item.label);
@@ -62,51 +68,30 @@ function ActiveBoard() {
     }
   }, [boardData, dispatch]);
 
-  useEffect(() => {
-    if (allLists) {
-      setLists(allLists);
-    }
-  }, [allLists]);
-
   return (
     <>
-      {!activeBoard?.isOpen && (
-        <div className="text-center bg-gray-300 w-full p-1">
-          This board is closed. Reopen the board to make changes.{" "}
-          <span
-            className="underline cursor-pointer"
-            onClick={() => onUpdateBoard(boardId, { isOpen: true })}
-          >
-            Reopen board
-          </span>
-        </div>
+      {activeBoard && !activeBoard.isOpen && (
+        <ClosedBoardBanner
+          boardId={boardId}
+          isOwner={isOwner}
+          onUpdateBoard={onUpdateBoard}
+        />
       )}
-
       <div
         className={`w-full h-full ${
           activeBoard?.boardTheme || "bg-white"
         } flex flex-col gap-2 shadow-2md shadow-neutral-500`}
       >
-        {loadingBoard ? (
-          <BoardSkeleton />
-        ) : (
-          <>
-            <BoardHeader activeBoard={activeBoard} />
-            {view === "board" && (
-              <DraggableList
-                lists={[...lists].sort((a, b) => a.position - b.position) || []}
-              />
-            )}
-            {view === "table" && (
-              <TableView
-                allTasks={tasks || []}
-                handleTaskSelect={handleTaskSelect}
-                filterOptions={filterOptions}
-              />
-            )}
-            {view === "calendar" && <CalendarView allTasks={tasks || []} />}
-          </>
+        <BoardHeader activeBoard={activeBoard} />
+        {view === "board" && <ListWrapper lists={sortedLists || []} />}
+        {view === "table" && (
+          <TableView
+            allTasks={taskData || []}
+            handleTaskSelect={handleTaskSelect}
+            filterOptions={filterOptions}
+          />
         )}
+        {view === "calendar" && <CalendarView allTasks={taskData || []} />}
       </div>
     </>
   );

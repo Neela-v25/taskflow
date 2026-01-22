@@ -17,7 +17,7 @@ export async function GET() {
 
     const boards = await Board.find({
       $or: [{ owner: userId }, { collaborators: userId }],
-    });
+    }).lean();
 
     return NextResponse.json(boards, { status: 200 });
   } catch (error) {

@@ -18,6 +18,7 @@ const initialState = {
     ],
     label: [],
   },
+  allTasks: [],
 };
 
 export const boardSlice = createSlice({
@@ -58,6 +59,9 @@ export const boardSlice = createSlice({
       }
       const {itemKey, index} = action.payload;
       state.filterOptions[itemKey][index].checked = !state.filterOptions[itemKey][index].checked
+    },
+    setAllTasks(state, action){
+      state.allTasks = action.payload
     }
   },
 });

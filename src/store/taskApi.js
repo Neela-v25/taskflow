@@ -74,6 +74,7 @@ export const taskApi = api.injectEndpoints({
       }),
       invalidatesTags: (result, error, { taskId }) => [
         { type: "Comment", id: taskId },
+        { type: "List", id: "LIST" },
       ],
     }),
   }),

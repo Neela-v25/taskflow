@@ -7,6 +7,7 @@ import { useGetAllUsersQuery } from "../../../store/userApi";
 import { useBoardTasks } from "../../../hooks/useBoardTasks";
 import { useSelector } from "react-redux";
 import Divider from "@mui/material/Divider";
+import SmallLoader from "../../../components/SmallLoader";
 
 export default function ShareMenu({ onClose, boardId }) {
   const [searchText, setSearchText] = useState("");
@@ -22,7 +23,7 @@ export default function ShareMenu({ onClose, boardId }) {
     let filteredUsers = users?.filter(
       (user) =>
         user.email.toLowerCase().includes(searchText) ||
-        user.name.toLowerCase().includes(searchText)
+        user.name.toLowerCase().includes(searchText),
     );
     setSearchResults(filteredUsers);
   }, [searchText, users]);
@@ -97,7 +98,7 @@ export default function ShareMenu({ onClose, boardId }) {
         </button>
         {isResultsOpen && (
           <ul className="border border-gray-300 rounded-md p-1 overflow-y-auto max-h-1/3 min-h-fit absolute z-40 top-15 bg-white shadow-md shadow-gray-300 w-full">
-            {isLoading && <p>Loading...</p>}
+            {isLoading && <SmallLoader />}
             {searchResults?.map((user) => (
               <li
                 key={user._id}
@@ -114,12 +115,16 @@ export default function ShareMenu({ onClose, boardId }) {
       <div className="flex flex-col mt-5">
         <strong>Members</strong>
         <ul>
-          {members?.length > 0 &&
+          {!members ? (
+            <SmallLoader />
+          ) : (
             members.map((item) => (
               <div key={item._id}>
                 <li
                   className={`flex ${
-                    item._id === activeBoard.owner ? "gap-18" : "justify-between"
+                    item._id === activeBoard.owner
+                      ? "gap-18"
+                      : "justify-between"
                   } mb-2`}
                 >
                   {item.name}
@@ -134,7 +139,8 @@ export default function ShareMenu({ onClose, boardId }) {
                 </li>
                 <Divider />
               </div>
-            ))}
+            ))
+          )}
         </ul>
       </div>
     </MenuCard>

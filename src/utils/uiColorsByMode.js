@@ -14,7 +14,7 @@ export const UI_BY_MODE = {
       subText: "text-gray-700",
       icon: "black",
       button: {
-        background: "gray",
+        background: "#404040",
         color: "white"
       },
       border: "border-black/10",

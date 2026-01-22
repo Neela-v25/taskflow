@@ -9,9 +9,8 @@ import { useState } from "react";
 import { signIn } from "next-auth/react";
 import CircularProgress from "@mui/material/CircularProgress";
 import { useRouter } from "next/navigation";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { boardActions } from "@/store/boardSlice";
-import BoardSkeleton from "@/features/Board/BoardSkeleton";
 
 export default function LoginForm() {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -19,7 +18,6 @@ export default function LoginForm() {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
-  const loadingBoard = useSelector((state) => state.board.loadingBoard);
   const router = useRouter();
   const dispatch = useDispatch();
   let userId;
@@ -33,6 +31,7 @@ export default function LoginForm() {
 
     if (userId) {
       router.replace(`/dashboard`);
+      dispatch(boardActions.setLoadingBoard(false));
     }
   };
 
@@ -50,7 +49,6 @@ export default function LoginForm() {
         setIsLoading(false);
       }
       if (res.ok) {
-        console.log("Signed in");
         setIsLoading(false);
         dispatch(boardActions.setLoadingBoard(true));
         navigateToBoards();
@@ -88,21 +86,16 @@ export default function LoginForm() {
           )}
         </IconButton>
       </div>
-      <button className="rounded-md bg-white shadow-2xl w-3/12 p-2 mt-5">
+      <button className="rounded-md bg-white shadow-2xl w-3/12 p-2 mt-5" disabled={isLoading}>
         {isLoading ? <CircularProgress size={15} /> : "Login"}
       </button>
       {error && <div className="w-fit p-2 bg-red-500">{error}</div>}
-      <div>
+      <div className="text-white">
         Don&apos;t have an account?{" "}
         <Link href="/register" className="underline">
           Register
         </Link>
       </div>
-      {loadingBoard && (
-        <div className="fixed inset-0 backdrop-blur-xs z-20 grid place-content-center">
-          <BoardSkeleton />
-        </div>
-      )}
     </form>
   );
 }

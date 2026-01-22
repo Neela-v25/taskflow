@@ -6,7 +6,7 @@ function TableView({ allTasks, handleTaskSelect, filterOptions }) {
   const tasks = getTasks(allTasks || [], "", filterOptions);
   return (
     <div className="flex flex-col h-full justify-between">
-      <div className="bg-white rounded h-10/12 overflow-y-auto p-4">
+      <div className="rounded h-10/12 overflow-y-auto p-4">
         <table className="w-full">
           <thead className="border-b-2 border-b-gray-200 text-left">
             <tr>

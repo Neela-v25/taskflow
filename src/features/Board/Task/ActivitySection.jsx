@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
-import CircularProgress from "@mui/material/CircularProgress";
 import { useGetAllLogsQuery } from "../../../store/boardApi";
 import { generateLogMessage } from "../Board Header/ActivityLogs";
 import { formatLogTime } from "../../../utils/timeUtil";
 import CommentsSection from "./CommentsSection";
 import CommentsWrapper from "./CommentsWrapper";
+import SmallLoader from "../../../components/SmallLoader";
 
 export default function ActivitySection({
   boardId,
@@ -32,7 +32,7 @@ export default function ActivitySection({
         <CommentsWrapper key={comment._id} comment={comment} />
       ))}
       {isLoading || commentsLoading ? (
-        <CircularProgress size={28} sx={{ alignSelf: "center" }} />
+        <SmallLoader />
       ) : (
         logs?.map((item) => (
           <li key={item._id} className="flex flex-col">
